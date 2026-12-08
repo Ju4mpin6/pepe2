@@ -32,7 +32,7 @@ def teorema_chino_resto(residuos, modulos):
     return solucion, producto_total
 
 
-def simular_ciclos(nombre, residuo, modulo_entero, periodo_real_dias, num_ciclos, desplazamiento_base=0):
+def simular_ciclos(residuo, modulo_entero, periodo_real_dias, num_ciclos, desplazamiento_base=0):
     sol_tcr, _ = teorema_chino_resto([residuo], [modulo_entero])
     filas = []
     for k in range(1, num_ciclos + 1):
@@ -40,14 +40,14 @@ def simular_ciclos(nombre, residuo, modulo_entero, periodo_real_dias, num_ciclos
         real_dias = desplazamiento_base + k * periodo_real_dias
         error_dias = abs(estimado_dias - real_dias)
         error_horas = error_dias * 24.0
-        error_acumulado_por_ciclo = error_dias / k
+        error_medio_ciclo = error_dias / k
         filas.append({
             "Ciclo (k)": k,
             "Estimado TCR (días)": estimado_dias,
             "Real acumulado (días)": round(real_dias, 4),
             "Error absoluto (días)": round(error_dias, 4),
             "Error absoluto (horas)": round(error_horas, 2),
-            "Error medio por ciclo (días)": round(error_acumulado_por_ciclo, 5),
+            "Error medio por ciclo (días)": round(error_medio_ciclo, 5),
         })
     return pd.DataFrame(filas)
 
@@ -141,7 +141,7 @@ with pestana_ciclos:
         num_ciclos = st.slider("Cantidad de ciclos a simular (k)", min_value=1, max_value=50, value=10)
         desplazamiento = st.number_input("Día inicial de referencia (opcional)", value=0, step=1)
 
-    df_ciclos = simular_ciclos(suceso, int(residuo), int(modulo), float(periodo_real), int(num_ciclos), int(desplazamiento))
+    df_ciclos = simular_ciclos(int(residuo), int(modulo), float(periodo_real), int(num_ciclos), int(desplazamiento))
 
     c1, c2, c3 = st.columns(3)
     ultimo = df_ciclos.iloc[-1]
@@ -150,7 +150,6 @@ with pestana_ciclos:
     c3.metric("Error final en horas", f"{ultimo['Error absoluto (horas)']} h")
 
     st.dataframe(df_ciclos, use_container_width=True)
-    st.line_chart(df_ciclos.set_index("Ciclo (k)")[["Error absoluto (días)"]])
 
 with pestana_comparativa:
     st.write("Compara el error tras varios ciclos entre distintos sucesos de eclipses y periodos sinódicos planetarios.")
@@ -173,7 +172,6 @@ with pestana_comparativa:
 
     df_comp = pd.DataFrame(resumen)
     st.dataframe(df_comp, use_container_width=True)
-    st.bar_chart(df_comp.set_index("Suceso")[[f"Error {ciclos_comp} ciclos (días)"]])
 
 with pestana_sistema:
     st.write("Resuelve $x \\equiv r_i \\pmod{m_i}$ para múltiples módulos coprimos dos a dos y evalúa su desfase frente a periodos reales.")
@@ -205,3 +203,4 @@ with pestana_sistema:
             st.dataframe(pd.DataFrame(filas_sis), use_container_width=True)
         except ValueError as exc:
             st.error(str(exc))
+
