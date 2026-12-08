@@ -68,7 +68,7 @@ def resolver_sistema_tcr(texto_residuos, texto_modulos):
 
 st.set_page_config(page_title="Sistema Solar y TCR — Streamlit", layout="wide")
 st.title("Calculadora Astronómica con Teorema Chino del Resto")
-st.write("Simulación de múltiples ciclos, sucesos del sistema solar, cuantificación de error y sistemas de congruencias.")
+st.write("Simulación de múltiples ciclos")
 
 catalogo_sucesos = {
     "Eclipse — Ciclo Saros (223 meses sinódicos)": {
